@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace : 이 XML이 어떤 Mapper 인터페이스와 짝인지 지정.
+     인터페이스의 '패키지+이름'을 그대로 적어야 서로 연결된다. -->
+<mapper namespace="com.simplechat.mapper.MemberMapper">
+
+    <!-- 회원가입: CHAT_MEMBER 테이블에 한 줄 추가하는 SQL
+         · id="insertMember"  : 인터페이스의 메서드 이름과 똑같이 맞춘다(이걸로 연결됨)
+         · parameterType      : 이 SQL에 넘어오는 값의 타입(여기선 MemberDTO 한 개)
+         · #{memberLoginid}   : "물음표 자리표". DTO의 memberLoginid 값이 이 자리에 안전하게 들어간다.
+                                작은따옴표로 직접 문자열을 붙이지 않으므로 SQL 주입(해킹) 공격을 막아줌 -->
+    <insert id="insertMember" parameterType="com.simplechat.dto.MemberDTO">
+        INSERT INTO CHAT_MEMBER (MEMBER_LOGINID, MEMBER_NAME, MEMBER_PWD)
+        VALUES (#{memberLoginid}, #{memberName}, #{memberPwd})
+    </insert>
+
+    <!-- 로그인 아이디로 회원 1명 조회하는 SQL
+         · parameterType="string"          : 넘어오는 값이 문자열 1개(로그인 아이디)
+         · resultType="...MemberDTO"        : 조회 결과 한 줄을 MemberDTO 객체에 담아 돌려줌
+         · WHERE ... = #{memberLoginid}     : 넘어온 아이디와 같은 회원만 찾음
+         (컬럼명 MEMBER_LOGINID → 자바 memberLoginid 로 자동 변환되어 DTO에 채워짐) -->
+    <select id="findByLoginid" parameterType="string"
+            resultType="com.simplechat.dto.MemberDTO">
+        SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NAME, MEMBER_PWD
+        FROM CHAT_MEMBER
+        WHERE MEMBER_LOGINID = #{memberLoginid}
+    </select>
+
+</mapper>

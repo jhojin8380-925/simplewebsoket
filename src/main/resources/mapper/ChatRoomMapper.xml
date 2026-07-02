@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        
+<mapper namespace="com.simplechat.mapper.ChatRoomMapper">
+
+	<!-- 방 생성 
+		useGeneratedKeys="true" keyProperty="roomId"
+		: INSERT 하면 DB가 ROOM_ID 를 자동으로 새로 만들어 준다(auto_increment)
+		그 '새로 생긴 번호' 를 넘겨준 room 객체의 roomId 필드에 다시 담아준다. 
+		=> 방금 만든 직후 "방금 만든 방이 몇 번인지" 자바베 코드에서 바로 알 수 있음
+		(그래야 그 방으로 바로 이동시킬 수 있다)
+	-->
+	<insert id="insertRoom" parameterType="com.simplechat.dto.ChatRoomDTO" 
+			useGeneratedKeys="true" keyProperty="roomId">
+		INSERT INTO CHAT_ROOM(ROOM_NAME, CREATED_BY)
+		VALUES(#{roomName}, #{createdBy})
+	</insert>
+	
+	<!-- 멤버 추가(초대) -->
+	<insert id="insertRoomMember">
+		INSERT INTO CHAT_ROOM_MEMBER(ROOM_ID, MEMBER_LOGINID)
+		VALUES(#{roomId}, #{loginid})
+			
+	</insert>
+	
+	<!-- 멤버 삭제(방 나가기) -->
+	<delete id="deleteRoomMember">
+		DELETE FROM CHAT_ROOM_MEMBER
+		WHERE ROOM_ID=#{roomId} AND MEMBER_LOGINID=#{loginid}
+	</delete>
+	
+	<!-- 내가 속한 방 목록 
+		방 정보는 CHAT_ROOM에, 방의 멤버 CHAT_ROOM_MEMBER에 있으므로
+		두 테이블을 이어 붙여(join) 그 중 '내가 멤버인' 방만 가져온다
+	-->
+	<select id="findRoomsByMember" parameterType="String"
+		resultType="com.simplechat.dto.ChatRoomDTO">
+		SELECT r.ROOM_ID, r.ROOM_NAME, r.CREATED_BY
+		FROM CHAT_ROOM r
+			JOIN CHAT_ROOM_MEMBER rm ON r.ROOM_ID = rm.ROOM_ID
+		WHERE rm.MEMBER_LOGINID = #{loginid}
+		ORDER BY r.ROOM_ID DESC
+	</select>
+	
+	<!-- 방 1개 정보 조회 -->
+	<select id="findRoomById" parameterType="int" resultType="com.simplechat.dto.ChatRoomDTO">
+		SELECT ROOM_ID, ROOM_NAME, CREATED_BY
+		FROM CHAT_ROOM
+		WHERE ROOM_ID = #{roomId}
+		
+	</select>
+	
+	<!-- 내가 이 방의 멤버인지 확인 
+		COUNT(*) => 멤버면 1, 아니면 0
+		=> 서비스에서 "0보다 크면 멤버" 로 판단
+	-->
+	<select id="countMembership" resultType="int">
+		SELECT COUNT(*)
+		FROM CHAT_ROOM_MEMBER
+		WHERE ROOM_ID = #{roomId} AND MEMBER_LOGINID = #{loginid}
+	</select>
+	
+	<!--
+		이 방에 아직 없는 회원 = 초대할 수 있는 대상
+		NOT IN(...) : () 안에 들어있지 않은 것만 조회
+		() 안 => 서브쿼리 특정 방에 있는 회원들의 아이디 목록
+		-> 전체 회원 중 '이미 방에 있는 사람' 을 뺀 나머지 => 초대 가능 대상
+	-->
+	<select id="findInvitableMembers" parameterType="int" resultType="com.simplechat.dto.MemberDTO">
+		SELECT MEMBER_ID, MEMBER_LOGINID, MEMBER_NAME
+		FROM CHAT_MEMBER
+		WHERE MEMBER_LOGINID NOT IN (
+			SELECT MEMBER_LOGINID
+			FROM CHAT_ROOM_MEMBER
+			WHERE ROOM_ID = #{roomId}
+		)
+		ORDER BY MEMBER_NAME
+	</select>
+	
+	
+	
+</mapper>

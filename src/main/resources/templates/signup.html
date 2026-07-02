@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- xmlns:th=... : 이 HTML에서 Thymeleaf(th:) 문법을 쓰겠다고 선언하는 부분 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>회원가입 - simplechat</title>
+	<style>
+	        body { font-family: sans-serif; max-width: 360px; margin: 60px auto; }
+	        h1 { font-size: 22px; }
+	        input { display: block; width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+	        button { width: 100%; padding: 10px; background: #4a7dff; color: #fff; border: 0; cursor: pointer; }
+	        .error { color: #e02; font-size: 14px; }
+	        a { color: #4a7dff; }
+	    </style>
+</head>
+<body>
+    <h1>회원가입</h1>
+
+    <!-- th:if="${error}" : 서버가 넘긴 error 값이 있을 때만 이 <p>를 화면에 보여줌
+         th:text="${error}" : 그 error 값(글자)을 이 태그 안에 채워 넣음 -->
+    <p style="color:red" th:if="${error}" th:text="${error}"></p>
+
+    <!-- method="post" : 폼을 '제출(전송)'하면 POST 방식으로 서버에 보냄
+         th:action="@{/member/signup}" : 보낼 주소. @{ } 는 Thymeleaf가 서버 기본주소를
+           앞에 알맞게 붙여주는 표기 (예: <http://localhost:8200/member/signup>)
+         → 이 폼은 MemberController 의 @PostMapping("/member/signup") 이 받는다 -->
+    <form method="post" th:action="@{/member/signup}">
+        <!-- name="memberLoginid" : 이 입력칸의 이름표.
+             서버 컨트롤러의 @RequestParam("memberLoginid") 와 '똑같은 이름'이어야 값이 전달됨
+             required : 비워두면 제출이 안 되게 막는 HTML 기본 기능 -->
+        <input type="text"     name="memberLoginid" placeholder="아이디" required><br>
+        <input type="text"     name="memberName"    placeholder="이름" required><br>
+        <!-- type="password" : 입력 글자가 ●●● 로 가려짐 -->
+        <input type="password" name="memberPwd"     placeholder="비밀번호" required><br>
+        <button type="submit">가입하기</button>
+    </form>
+
+    <!-- th:href="@{/member/login}" : 링크 주소도 @{ } 로 만든다 -->
+    <p>이미 계정이 있나요? <a th:href="@{/member/login}">로그인</a></p>
+</body>
+</html>

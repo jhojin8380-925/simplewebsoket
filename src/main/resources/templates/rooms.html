@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+   <meta charset="UTF-8">
+   <title>채팅방 목록</title>
+   <style>
+	body {
+	         font-family: sans-serif;
+	         max-width: 520px;
+	         margin: 40px auto;
+	      }
+
+	      #header {
+	         display: flex;
+	         justify-content: space-between;
+	         align-items: center;
+	      }
+
+	      form.create {
+	         display: flex;
+	         gap: 6px;
+	         margin: 16px 0;
+	      }
+
+	      form.create input {
+	         flex: 1;
+	         padding: 10px;
+	      }
+
+	      button {
+	         padding: 10px 16px;
+	         background: #4a7dff;
+	         color: #fff;
+	         border: 0;
+	         cursor: pointer;
+	      }
+
+	      ul {
+	         list-style: none;
+	         padding: 0;
+	      }
+
+	      li {
+	         border: 1px solid #eee;
+	         border-radius: 6px;
+	         margin: 6px 0;
+	      }
+
+	      li a {
+	         display: block;
+	         padding: 14px;
+	         text-decoration: none;
+	         color: #333;
+	      }
+
+	      li a:hover {
+	         background: #f5f8ff;
+	      }
+
+	      .empty {
+	         color: #999;
+	         text-align: center;
+	         padding: 20px;
+	      }
+
+	      a.logout {
+	         color: #888;
+	         font-size: 14px;
+	      }
+    </style>
+</head>
+<body>
+    <h1>💬 채팅방 목록
+        (<b th:text="${memberName}">이름</b>님 <a th:href="@{/member/logout}">로그아웃</a>)</h1>
+
+    <!-- 새 방 만들기: 제출하면 POST /rooms 로 방 이름을 보냄 → RoomController.createRoom -->
+    <form method="post" th:action="@{/rooms}">
+        <input type="text" name="roomName" placeholder="새 채팅방 이름" required>
+        <button type="submit">방 만들기</button>
+    </form>
+
+    <!-- 내가 속한 방 목록 -->
+    <ul>
+        <!-- th:each="room : ${rooms}" : 서버가 준 rooms 목록을 하나씩 꺼내며
+             이 <li> 를 '개수만큼' 반복해 만든다. (반복 중 현재 항목을 room 이라 부름)
+             자바의 for-each 문(for (room : rooms))과 같은 개념 -->
+        <li th:each="room : ${rooms}">
+            <!-- th:href="@{'/chat/' + ${room.roomId}}" :
+                 방마다 주소를 /chat/1, /chat/2 … 처럼 '방 번호를 붙여' 만든다.
+                 th:text="${room.roomName}" : 링크에 보일 글자로 방 이름을 넣는다 -->
+            <a th:href="@{'/chat/' + ${room.roomId}}" th:text="${room.roomName}">방 이름</a>
+        </li>
+    </ul>
+    <!-- #lists.isEmpty(rooms) : rooms 목록이 '비었는지' 검사하는 Thymeleaf 도구.
+         비어 있을 때만(th:if) 이 안내 문구를 보여줌 -->
+    <p th:if="${#lists.isEmpty(rooms)}">아직 참여 중인 방이 없습니다. 위에서 만들어 보세요!</p>
+</body>
+</html>
